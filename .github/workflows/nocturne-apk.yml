@@ -34,11 +34,21 @@ jobs:
         run: android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools platforms/android-37.2 < <(yes)
       - name: Assemble debug APK
         run: ./gradlew :androidApp:assembleStandardDebug --no-daemon --max-workers=3
+      - name: Verify the Android package and signature
+        run: |
+          set -euo pipefail
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          cp androidApp/build/outputs/apk/standard/debug/*.apk Nocturne.apk
+          "$tools/apksigner" verify --verbose Nocturne.apk
+          "$tools/aapt" dump badging Nocturne.apk > badging.txt
+          grep -F "package: name='com.quvok.nocturne.debug'" badging.txt
+          grep -F "application-label:'Nocturne'" badging.txt
+          sha256sum Nocturne.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: Nocturne-debug
-          path: androidApp/build/outputs/apk/standard/debug/*.apk
+          path: Nocturne.apk
+          archive: false
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
       - name: Check Android
         run: ./gradlew :androidApp:lintStandardDebug :androidApp:testStandardDebugUnitTest :shared:testAndroidHostTest :androidApp:ktlintCheck --no-daemon --max-workers=3
