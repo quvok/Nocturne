@@ -62,12 +62,25 @@ fun MetrolistTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    SystemBarIconContrast(darkTheme)
+    SystemBarIconContrast(true)
     val isTv = remember(context) { context.isAndroidTv() }
 
-    val baseColorScheme = rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor)
+    val baseColorScheme = rememberAppColorScheme(true, Color(0xFF8B5CF6), false, false).copy(
+        background = Color.Black,
+        surface = Color.Black,
+        surfaceDim = Color.Black,
+        surfaceContainerLowest = Color.Black,
+        surfaceContainerLow = Color(0xFF100D16),
+        surfaceContainer = Color(0xFF15121C),
+        surfaceContainerHigh = Color(0xFF211A30),
+        surfaceContainerHighest = Color(0xFF2C223D),
+        primary = Color(0xFFC084FC),
+        onPrimary = Color(0xFF21083F),
+        onSurface = Color(0xFFF5F3FF),
+        onBackground = Color(0xFFF5F3FF),
+    )
     val playerDarkColorScheme =
-        if (darkTheme) baseColorScheme else rememberAppColorScheme(true, themeColor, themeColorFromArtwork, dynamicColor)
+        baseColorScheme
 
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
