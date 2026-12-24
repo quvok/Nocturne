@@ -411,7 +411,7 @@ class Settings(
 
     var materialYouEnabled by preference(!useNocturneDefaults)
     var dynamicTheme by preference(true)
-    var themeMode by preference(if (useNocturneDefaults) ThemeMode.DARK else ThemeMode.AUTO)
+    var themeMode by preference(ThemeMode.AUTO)
     var autoPureBlack by preference(AutoPureBlackKey, false)
     var selectedThemeColor by preference(if (useNocturneDefaults) NocturneSeed else 0L)
     var themePaletteStyle by preference(ThemePaletteStyle.DYNAMIC)

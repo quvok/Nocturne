@@ -320,6 +320,16 @@ private val floatKeys =
     )
 
 internal fun migrateLegacySettings(settings: MultiplatformSettings) {
+    // Set the initial Android appearance before malformed legacy values are removed.
+    // Invalid saved modes must still fall back to the system setting.
+    if (useNocturneDefaults &&
+        !settings.hasKey(LEGACY_MIGRATION_VERSION_KEY) &&
+        !settings.hasKey("themeMode") &&
+        !settings.hasKey("darkMode") &&
+        !settings.hasKey("pureBlack")
+    ) {
+        settings.putInt("themeMode", ThemeMode.DARK.ordinal)
+    }
     // The canvas always plays short clips now; a saved full-video choice would otherwise linger unread.
     settings.remove(RETIRED_YOUTUBE_CANVAS_MODE_KEY)
     // Earlier migrations could mark the store complete with legacy enum names still present.
