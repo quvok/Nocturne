@@ -9,6 +9,7 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.components.focusOutline
+import com.metrolist.shared.ui.theme.LocalNocturne
 
 val LocalFloatingNavBar = compositionLocalOf { false }
 
@@ -90,6 +92,7 @@ private fun <T> FloatingNavigationBar(
     itemModifier: @Composable (T) -> Modifier,
     modifier: Modifier = Modifier,
 ) {
+    val border = if (LocalNocturne.current) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null
     val pillItems = items.filter { it.key != separateKey }
     val separateItem = items.firstOrNull { it.key == separateKey }
 
@@ -107,6 +110,7 @@ private fun <T> FloatingNavigationBar(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.onSurface,
+            border = border,
             shadowElevation = FloatingBarShadow,
         ) {
             Row(
@@ -141,6 +145,7 @@ private fun <T> FloatingNavigationBar(
                 shape = CircleShape,
                 color = container,
                 contentColor = content,
+                border = border,
                 shadowElevation = FloatingBarShadow,
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {

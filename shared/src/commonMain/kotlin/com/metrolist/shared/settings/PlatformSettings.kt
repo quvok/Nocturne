@@ -15,6 +15,8 @@ internal expect fun defaultMinimizeToTrayOnClose(): Boolean
 
 internal expect fun isDesktopMac(): Boolean
 
+internal expect val useNocturneDefaults: Boolean
+
 internal val largeSettingKeys =
     setOf(
         "aiSlopBlocklistCache",

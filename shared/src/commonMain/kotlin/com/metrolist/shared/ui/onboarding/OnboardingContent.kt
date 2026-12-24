@@ -77,6 +77,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_name
+import com.metrolist.shared.generated.resources.nocturne_name
 import com.metrolist.shared.generated.resources.onboarding_notification_downloads
 import com.metrolist.shared.generated.resources.onboarding_notification_playback
 import com.metrolist.shared.generated.resources.onboarding_privacy_open_failed
@@ -87,6 +88,7 @@ import com.metrolist.shared.generated.resources.onboarding_sentry_private
 import com.metrolist.shared.generated.resources.onboarding_step_of
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
+import com.metrolist.shared.settings.useNocturneDefaults
 import com.metrolist.shared.ui.components.GroupedListItem
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
@@ -209,7 +211,10 @@ private fun OnboardingPageLayout(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 welcomeContent(Modifier.size(24.dp))
-                                Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    text = stringResource(if (useNocturneDefaults) Res.string.nocturne_name else Res.string.app_name),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
                                 Spacer(Modifier.weight(1f))
                                 IconButton(onClick = { onPausedChange(!paused) }, shapes = IconButtonDefaults.shapes()) {
                                     Icon(

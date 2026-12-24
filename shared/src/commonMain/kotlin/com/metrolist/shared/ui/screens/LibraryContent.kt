@@ -83,6 +83,7 @@ import com.metrolist.shared.constants.GridTileSpacing
 import com.metrolist.shared.constants.currentGridCells
 import com.metrolist.shared.constants.gridTileColumns
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.artist_play_all
 import com.metrolist.shared.generated.resources.display_density
 import com.metrolist.shared.generated.resources.filter_downloaded
 import com.metrolist.shared.generated.resources.filter_library
@@ -155,6 +156,7 @@ import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.player.staticConnectedLeadingButtonShapes
 import com.metrolist.shared.ui.player.staticConnectedTrailingButtonShapes
+import com.metrolist.shared.ui.theme.LocalNocturne
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -587,16 +589,34 @@ fun LibraryContent(
                         verticalArrangement = Arrangement.spacedBy(layout.verticalGap),
                     ) {
                         item(key = "library_header", contentType = "header", span = { GridItemSpan(maxLineSpan) }) {
-                            LibraryHeader(
-                                text = text,
-                                selectedFilter = effectiveFilter,
-                                isGridView = isGridView,
-                                sortType = effectiveSortType,
-                                isSearchOpen = isSearchOpen,
-                                onSearchToggle = toggleSearch,
-                                onFilterChange = onFilterChange,
-                                onGridViewChange = onGridViewChange,
-                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                LibraryHeader(
+                                    text = text,
+                                    selectedFilter = effectiveFilter,
+                                    isGridView = isGridView,
+                                    sortType = effectiveSortType,
+                                    isSearchOpen = isSearchOpen,
+                                    onSearchToggle = toggleSearch,
+                                    onFilterChange = onFilterChange,
+                                    onGridViewChange = onGridViewChange,
+                                )
+                                val showMix = !isSearchOpen || searchQuery.isNotBlank()
+                                if (LocalNocturne.current && !useDesktopUi && !isLoading && !error && showMix) {
+                                    val tracks =
+                                        remember(searchedItems) {
+                                            searchedItems
+                                                .filterIsInstance<SongItem>()
+                                                .filterNot { it.isUnavailable || it.isPodcast }
+                                        }
+                                    if (tracks.isNotEmpty()) {
+                                        NocturneMixCard(
+                                            title = stringResource(Res.string.artist_play_all),
+                                            songs = tracks,
+                                            onPlay = { onPlaySongs(tracks, 0) },
+                                        )
+                                    }
+                                }
+                            }
                         }
                         if (onSearchQueryChange != null) {
                             item(key = "library_search", contentType = "search", span = { GridItemSpan(maxLineSpan) }) {

@@ -296,6 +296,8 @@ import kotlin.reflect.KProperty0
 import kotlin.uuid.Uuid
 import com.russhwolf.settings.Settings as MultiplatformSettings
 
+const val NocturneSeed = 0xFF8B5CF6L
+
 class Settings(
     internal val settings: MultiplatformSettings,
 ) {
@@ -407,11 +409,11 @@ class Settings(
     var knownUploadIdsJson by preference(KnownUploadIdsJsonKey, "")
     var hasNewUploads by preference(HasNewUploadsKey, false)
 
-    var materialYouEnabled by preference(true)
+    var materialYouEnabled by preference(!useNocturneDefaults)
     var dynamicTheme by preference(true)
-    var themeMode by preference(ThemeMode.AUTO)
+    var themeMode by preference(if (useNocturneDefaults) ThemeMode.DARK else ThemeMode.AUTO)
     var autoPureBlack by preference(AutoPureBlackKey, false)
-    var selectedThemeColor by preference(0L)
+    var selectedThemeColor by preference(if (useNocturneDefaults) NocturneSeed else 0L)
     var themePaletteStyle by preference(ThemePaletteStyle.DYNAMIC)
     var matugenTheme by preference(MatugenThemeKey, false)
 
@@ -501,7 +503,7 @@ class Settings(
     var multilineSongTitles by preference(MultilineSongTitlesKey, false)
     var forceBottomNavBar by preference(ForceBottomNavBarKey, false)
     var slimNavBar by preference(SlimNavBarKey, false)
-    var floatingNavBar by preference(FloatingNavBarKey, false)
+    var floatingNavBar by preference(FloatingNavBarKey, useNocturneDefaults)
     var floatingTopBar by preference(FloatingTopBarKey, false)
     var floatingSearch by preference(false)
     var voiceSearchEnabled by preference(VoiceSearchEnabledKey, true)

@@ -120,6 +120,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -270,6 +271,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.LocalNocturne
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.tv.requestFocusWhenReady
 import com.metrolist.shared.ui.utils.supportsNativeBlur
@@ -1236,6 +1238,9 @@ fun PlayerScreen(
             !uiState.isLyricsVisible
     val playerBackground = Settings.shared.playerBackgroundStyle
     val playerAppColorScheme = MaterialTheme.colorScheme
+    val nocturneBackdrop =
+        LocalNocturne.current && playerBackground == PlayerBackgroundStyle.SOLID &&
+            !isCanvasBackdropVisible && !usesFullscreenThumbnail && !uiState.isLyricsVisible
     val usesArtworkBackdrop =
         playerBackground != PlayerBackgroundStyle.SOLID ||
             isCanvasBackdropVisible ||
@@ -1713,7 +1718,13 @@ fun PlayerScreen(
                         modifier =
                             Modifier
                                 .fillMaxSize()
-                                .background(backgroundColor),
+                                .then(
+                                    if (nocturneBackdrop) {
+                                        Modifier.nocturneBackdrop(playerAppColorScheme.primary)
+                                    } else {
+                                        Modifier.background(backgroundColor)
+                                    },
+                                ),
                     )
 
                     if (isPlayerContentVisible && !isFullscreen) {
@@ -3593,3 +3604,18 @@ private fun FullscreenBackgroundBounds(
 private val MinPortraitPlayerHeight = 420.dp
 private val ArtworkBesideTitleMaxHeight = 600.dp
 private val QueueSheetCornerRadius = 28.dp
+
+private fun Modifier.nocturneBackdrop(accent: Color): Modifier =
+    drawWithCache {
+        val landscape = size.width > size.height
+        val glow =
+            Brush.radialGradient(
+                colors = listOf(accent.copy(alpha = 0.4f), accent.copy(alpha = 0f)),
+                center = Offset(size.width * (if (landscape) 0.25f else 0.5f), size.height * (if (landscape) 0.5f else 0.28f)),
+                radius = size.minDimension.coerceAtLeast(1f) * 0.84f,
+            )
+        onDrawBehind {
+            drawRect(Color.Black)
+            drawRect(glow)
+        }
+    }

@@ -10,7 +10,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -35,11 +34,13 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.utils.isAndroidTv
+import com.metrolist.shared.settings.NocturneSeed
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.ThemePaletteStyle
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.FocusOutlineProvider
 import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
-import com.metrolist.shared.ui.theme.DefaultThemeColor
+import com.metrolist.shared.ui.theme.LocalNocturne
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.theme.MetrolistShapes
 import com.metrolist.shared.ui.theme.ThemeColorExtractor
@@ -54,33 +55,25 @@ import timber.log.Timber
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MetrolistTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = Settings.shared.getCurrentThemeIsDark(),
     pureBlack: Boolean = false,
-    themeColor: Color = DefaultThemeColor,
+    themeColor: Color = Color(NocturneSeed),
     themeColorFromArtwork: Boolean = false,
-    dynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    SystemBarIconContrast(true)
+    SystemBarIconContrast(darkTheme)
     val isTv = remember(context) { context.isAndroidTv() }
 
-    val baseColorScheme = rememberAppColorScheme(true, Color(0xFF8B5CF6), false, false).copy(
-        background = Color.Black,
-        surface = Color.Black,
-        surfaceDim = Color.Black,
-        surfaceContainerLowest = Color.Black,
-        surfaceContainerLow = Color(0xFF100D16),
-        surfaceContainer = Color(0xFF15121C),
-        surfaceContainerHigh = Color(0xFF211A30),
-        surfaceContainerHighest = Color(0xFF2C223D),
-        primary = Color(0xFFC084FC),
-        onPrimary = Color(0xFF21083F),
-        onSurface = Color(0xFFF5F3FF),
-        onBackground = Color(0xFFF5F3FF),
-    )
+    val nocturne =
+        darkTheme && !pureBlack && !dynamicColor && !themeColorFromArtwork &&
+            !Settings.shared.materialYouEnabled && themeColor == Color(NocturneSeed) &&
+            Settings.shared.themePaletteStyle == ThemePaletteStyle.DYNAMIC
+    val scheme = rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor)
+    val baseColorScheme = remember(scheme, nocturne) { if (nocturne) scheme.nocturne() else scheme }
     val playerDarkColorScheme =
-        baseColorScheme
+        if (darkTheme) baseColorScheme else rememberAppColorScheme(true, themeColor, themeColorFromArtwork, dynamicColor)
 
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
@@ -106,7 +99,7 @@ fun MetrolistTheme(
             shapes = MetrolistShapes,
             motionScheme = motionScheme,
         ) {
-            CompositionLocalProvider(LocalIsTv provides isTv) {
+            CompositionLocalProvider(LocalIsTv provides isTv, LocalNocturne provides (nocturne && !isTv)) {
                 MetrolistHapticsProvider {
                     FocusOutlineProvider(enabled = isTv, content = content)
                 }
@@ -114,6 +107,32 @@ fun MetrolistTheme(
         }
     }
 }
+
+private fun ColorScheme.nocturne() =
+    copy(
+        background = Color.Black,
+        surface = Color.Black,
+        surfaceDim = Color.Black,
+        surfaceBright = Color(0xFF382D49),
+        surfaceContainerLowest = Color.Black,
+        surfaceContainerLow = Color(0xFF100D16),
+        surfaceContainer = Color(0xFF15121C),
+        surfaceContainerHigh = Color(0xFF211A30),
+        surfaceContainerHighest = Color(0xFF2C223D),
+        surfaceVariant = Color(0xFF251E32),
+        surfaceTint = Color(0xFFC084FC),
+        primary = Color(0xFFC084FC),
+        onPrimary = Color(0xFF21083F),
+        primaryContainer = Color(0xFF3B215D),
+        onPrimaryContainer = Color(0xFFF3E8FF),
+        secondaryContainer = Color(0xFF342051),
+        onSecondaryContainer = Color(0xFFE2C9FF),
+        onSurface = Color(0xFFF5F3FF),
+        onSurfaceVariant = Color(0xFFC9BED9),
+        onBackground = Color(0xFFF5F3FF),
+        outline = Color(0xFF9285A8),
+        outlineVariant = Color(0xFF40334F),
+    )
 
 @Composable
 private fun rememberAppColorScheme(

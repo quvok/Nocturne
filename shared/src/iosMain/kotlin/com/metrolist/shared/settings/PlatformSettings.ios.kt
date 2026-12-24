@@ -21,3 +21,5 @@ internal fun recoverIosCredentials(): Boolean {
 internal actual fun defaultMinimizeToTrayOnClose(): Boolean = false
 
 internal actual fun isDesktopMac(): Boolean = false
+
+internal actual val useNocturneDefaults: Boolean = false

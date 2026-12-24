@@ -118,6 +118,7 @@ import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.prefersHorizontalShelves
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.LocalNocturne
 import com.metrolist.shared.ui.tv.tvCarouselItem
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
@@ -729,6 +730,18 @@ private fun HomeShelfHeader(
                 }
             }
         }
+    if (LocalNocturne.current && !isWide && shelf.headerAction == HomeShelfHeaderAction.PLAY_ALL && onPlaySongs != null) {
+        val playable = remember(songs) { songs.filterNot { it.isUnavailable } }
+        if (playable.isNotEmpty()) {
+            NocturneMixCard(
+                title = shelf.headerTitle ?: shelf.title,
+                songs = playable,
+                onPlay = { onPlaySongs(playable) },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+            return
+        }
+    }
     val isLibraryAlbums = shelf.headerAction == HomeShelfHeaderAction.LIBRARY && shelf.browseId?.startsWith("FEmusic_library") == true
     SectionTitle(
         title = shelf.headerTitle ?: shelf.title,
